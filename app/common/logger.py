@@ -9,6 +9,13 @@ logging.basicConfig(
     ],
 )
 
+# Windows 控制台默认 GBK，日志里出现 ² / emoji 等字符会报 UnicodeEncodeError；统一改为 UTF-8 并容错
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
 logger = logging.getLogger("photo-solver")
 
 
