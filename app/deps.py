@@ -23,9 +23,13 @@ def get_current_user(
     if not credentials or credentials.scheme.lower() != "bearer":
         raise HTTPException(status_code=401, detail="未登录或登录已过期")
 
+    payload = decode_access_token(credentials.credentials)
+    if not payload or "sub" not in payload:
+        raise HTTPException(status_code=401, detail="未登录或登录已过期")
+
     try:
-        user_id = decode_access_token(credentials.credentials)
-    except Exception:
+        user_id = int(payload["sub"])
+    except (TypeError, ValueError):
         raise HTTPException(status_code=401, detail="未登录或登录已过期")
 
     user = db.query(User).filter(User.id == user_id).first()

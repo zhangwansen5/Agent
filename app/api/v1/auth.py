@@ -49,7 +49,7 @@ def login(
     if not user or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=401, detail="用户名或密码错误")
 
-    token = create_access_token({"sub": str(user.id)})
+    token = create_access_token(user.id)
 
     return LoginResponse(
         access_token=token,
