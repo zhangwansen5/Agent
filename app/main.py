@@ -1,4 +1,11 @@
 import os
+import sys
+
+# 直接运行 `python app/main.py` 或在 PyCharm 中右键运行 main.py 时，
+# 保证项目根目录在 sys.path 中，才能 `import app.xxx`
+_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, _PROJECT_ROOT)
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse, JSONResponse
@@ -7,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1 import auth, chat, oss
 from app.common.logger import setup_logging
+from app.config import UPLOAD_DIR
 from app.models.database import Base, engine
 from app.models import user, message, favorite
 
@@ -43,10 +51,9 @@ app.include_router(auth.router, prefix="/api/v1")
 app.include_router(chat.router, prefix="/api/v1")
 app.include_router(oss.router, prefix="/api/v1")
 
-# 3. 挂载上传文件目录
-upload_dir = os.path.join(os.path.dirname(__file__), "uploads")
-os.makedirs(upload_dir, exist_ok=True)
-app.mount("/uploads", StaticFiles(directory=upload_dir), name="uploads")
+# 3. 挂载上传文件目录（与 oss.py 的本地回退保存目录保持一致）
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
 
 # 4. 挂载前端静态资源
 static_dir = os.path.join(os.path.dirname(__file__), "static")
