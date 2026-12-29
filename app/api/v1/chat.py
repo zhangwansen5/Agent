@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
@@ -6,6 +8,8 @@ from app.agent_service import run_agent
 from app.deps import get_current_user, get_db
 from app.models import Message
 from app.models.schemas import ChatRequest, MessageResponse
+
+logger = logging.getLogger("photo-solver")
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -84,7 +88,7 @@ async def stream_chat(
     if not body.message.strip():
         raise HTTPException(status_code=400, detail="问题内容不能为空")
 
-    save_message(
+    user_message = save_message(
         db=db,
         user_id=user.id,
         thread_id=body.thread_id,
@@ -93,35 +97,47 @@ async def stream_chat(
         image_url=body.image_url,
     )
 
+    user_id = user.id
+    username = user.username
+    thread_id = body.thread_id
+    message = body.message
+    image_url = body.image_url
+    user_message_id = user_message.id
+
     async def generate():
         answer_parts: list[str] = []
 
         try:
             async for chunk in run_agent(
-                message=body.message,
-                image_url=body.image_url,
-                thread_id=body.thread_id,
-                user_id=user.id,
-                username=user.username,
+                message=message,
+                image_url=image_url,
+                thread_id=thread_id,
+                user_id=user_id,
+                username=username,
                 db=db,
+                exclude_message_id=user_message_id,
             ):
                 if chunk:
                     answer_parts.append(chunk)
                     yield chunk
         except Exception as exc:
+            logger.exception("[chat/stream] 生成回复失败")
             error_text = f"\n\n解题失败：{exc}"
             answer_parts.append(error_text)
             yield error_text
         finally:
             answer = "".join(answer_parts)
             if answer.strip():
-                save_message(
-                    db=db,
-                    user_id=user.id,
-                    thread_id=body.thread_id,
-                    role="assistant",
-                    content=answer,
-                )
+                try:
+                    save_message(
+                        db=db,
+                        user_id=user_id,
+                        thread_id=thread_id,
+                        role="assistant",
+                        content=answer,
+                    )
+                except Exception:
+                    logger.exception("[chat/stream] 保存助手回复失败")
 
     return StreamingResponse(
         generate(),
