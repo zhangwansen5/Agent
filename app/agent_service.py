@@ -75,10 +75,15 @@ def run_web_search(query: str) -> tuple[str, int]:
     try:
         results = _bing_search(query)
     except Exception as exc:  # 网络异常不影响主流程
-        logger.warning("[web_search] query=%r failed: %s", query, exc)
+        logger.warning(
+            "[web_search] query=%s failed: %s",
+            json.dumps(query, ensure_ascii=False),
+            json.dumps(str(exc), ensure_ascii=False),
+        )
         return f"联网搜索暂时不可用：{exc}", 0
 
-    print(f"[web_search] query={query!r}, hits={len(results)}", flush=True)
+    # 用 ensure_ascii 避免 Windows 控制台 GBK 编码无法输出 ²、emoji 等字符
+    logger.info("[web_search] query=%s, hits=%s", json.dumps(query, ensure_ascii=False), len(results))
     if not results:
         return "未搜索到相关结果。", 0
 
