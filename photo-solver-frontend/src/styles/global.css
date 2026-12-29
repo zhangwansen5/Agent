@@ -1,0 +1,132 @@
+@import './markdown.css';
+
+/* ========== 全局变量与基础样式 ========== */
+:root {
+  --brand-primary: #4f6ef7;
+  --brand-primary-dark: #3b5bf5;
+  --brand-purple: #7c3aed;
+  --brand-gradient: linear-gradient(135deg, #4f6ef7 0%, #7c3aed 100%);
+  --brand-gradient-soft: linear-gradient(135deg, rgba(79, 110, 247, 0.12) 0%, rgba(124, 58, 237, 0.1) 100%);
+  --bg-page: #f4f6fb;
+  --bg-card: #ffffff;
+  --text-primary: #1f2937;
+  --text-secondary: #6b7280;
+  --text-muted: #9ca3af;
+  --border-color: #e5e7eb;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 28px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 18px 48px rgba(15, 23, 42, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  color: var(--text-primary);
+  background: var(--bg-page);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+  font-family: inherit;
+}
+
+a {
+  color: var(--brand-primary);
+  text-decoration: none;
+}
+
+/* 覆盖 Element Plus 主色 */
+:root {
+  --el-color-primary: #4f6ef7;
+  --el-color-primary-light-3: #7d93f9;
+  --el-color-primary-light-5: #a7b6fb;
+  --el-color-primary-light-7: #cbd5fd;
+  --el-color-primary-light-8: #dde4fe;
+  --el-color-primary-light-9: #eef2ff;
+  --el-color-primary-dark-2: #3b5bf5;
+  --el-border-radius-base: 8px;
+  --el-font-family: inherit;
+}
+
+/* 通用滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cfd5e0;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b6bfce;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 通用动画 */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes spinner-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fade-in-up {
+  animation: fade-in-up 0.28s ease-out both;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+/* 移动端隐藏滚动条 */
+@media (max-width: 768px) {
+  ::-webkit-scrollbar {
+    width: 3px;
+    height: 3px;
+  }
+}

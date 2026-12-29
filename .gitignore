@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+.idea/
+.venv/
+venv/
+
+# 环境变量 / 密钥
+.env
+app/.env
+
+# 数据库与上传文件
+*.db
+uploads/*
+app/uploads/*
+!uploads/.gitkeep
+!app/uploads/.gitkeep
+
+# 日志 / 系统
+*.log
+.DS_Store
+Thumbs.db
+
+# 前端
+photo-solver-frontend/node_modules/
+photo-solver-frontend/dist/
+photo-solver-frontend/dist-ssr/
+photo-solver-frontend/*.local
+photo-solver-frontend/.env
+photo-solver-frontend/.env.*
+!photo-solver-frontend/.env.example
+*.log
